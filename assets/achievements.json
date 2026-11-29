@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "pull-shark",
+    "name": "Pull Shark",
+    "tier": 1,
+    "unlocked": "2025-03-25"
+  },
+  {
+    "slug": "quickdraw",
+    "name": "Quickdraw",
+    "tier": 1,
+    "unlocked": "2025-03-26"
+  },
+  {
+    "slug": "yolo",
+    "name": "YOLO",
+    "tier": 1,
+    "unlocked": "2026-10-09"
+  }
+]

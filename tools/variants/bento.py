@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Varian bento: grid tile asimetris, tiap tile punya warna dan grafiknya sendiri."""
 
+import base64
+import json
 import math
+import os
 
-from common import (ABOUT, ALL, COLLAB, GH, HTB_URL, PROJECTS, STATS, THM_HANDLE, THM_URL, TOOLKIT, doc, enter, fade, fmt, icon,
+from common import (ABOUT, ALL, COLLAB, ROOT, GH, HTB_URL, PROJECTS, STATS, THM_HANDLE, THM_URL, TOOLKIT, doc, enter, fade, fmt, icon,
                     kt, measure, out_dir, pct, pic, plen, poly, slide, stroke_in, text, wrap, write, write_readme)
 
 G = 6  # separuh jarak antar tile, dipanggang ke dalam SVG
@@ -296,37 +299,60 @@ def activity(t):
     return tile(t, W, H, "".join(b), label)
 
 
-# ambang peringkat S/A/B/C, dihitung sendiri dari stats.json
-TROPHIES = [("Commits", "contributions", (1000, 100, 10, 1)), ("Repositories", "repositories", (50, 20, 10, 1)),
-            ("Pull requests", "pull_requests", (100, 20, 5, 1)), ("Followers", "followers", (100, 20, 10, 1)),
-            ("Streak", "streak", (100, 30, 7, 1)), ("Stars", "stars", (100, 30, 5, 1))]
+# GitHub Achievements asli, diambil tools/gen_achievements.py dari halaman profil
+ACH_NOTE = {
+    "pull-shark": "Pull requests merged", "quickdraw": "Closed within 5 minutes", "yolo": "Merged without a review",
+    "starstruck": "Repository with many stars", "pair-extraordinaire": "Co-authored a merged PR",
+    "galaxy-brain": "Accepted discussion answers", "public-sponsor": "Sponsored open source",
+    "arctic-code-vault-contributor": "Code in the Arctic Vault", "heart-on-your-sleeve": "Reacted with a heart",
+    "open-sourcerer": "PRs merged across repos",
+}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
-def trophies(t):
+def achievements_data():
+    path = os.path.join(ROOT, "assets", "achievements.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        items = json.load(f)
+    for a in items:
+        with open(os.path.join(ROOT, "assets", "achievements", a["slug"] + ".png"), "rb") as f:
+            a["href"] = "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    return items
+
+
+def achievements(t):
     W, H = 280, 300
-    m = dict(STATS["metrics"], streak=streaks()[1])
-    tier_col = {"S": t["amber"], "A": t["cyan"], "B": t["violet"], "C": t["muted"], "-": t["faint"]}
-    b = [text(30, 46, "Trophies", "d", "display-600", 20, t["text"], spacing=-0.3)]
+    items = achievements_data()
+    b = [text(30, 46, "Achievements", "d", "display-600", 20, t["text"], spacing=-0.3)]
     alt = []
-    for i, (name, key, th) in enumerate(TROPHIES):
-        v = m.get(key, 0)
-        rank = next((r for r, lim in zip("SABC", th) if v >= lim), "-")
-        col = tier_col[rank]
-        x, top = 30 + (i % 2) * 122, 72 + (i // 2) * 72
-        cx, cy, r = x + 16, top + 22, 17
-        hexa = poly([(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
-                     for a in range(-90, 270, 60)]) + "Z"
-        badge = (f'<path d="{hexa}" fill="{col}" fill-opacity="0.14" stroke="{col}" stroke-width="1.6" stroke-linejoin="round"/>'
-                 + text(cx, cy + 5.5, rank, "b", "black-900", 15, col, anchor="middle"))
-        unit = "days" if key == "streak" else ""
-        cell = badge + text(x + 40, top + 18, name, "s", "sans-500", 11.5, t["text"]) \
-            + text(x + 40, top + 35, f"{v} {unit}".strip(), "m", "mono-400", 10.5, t["faint"])
-        # teks tidak boleh menyentuh badge kolom kanan atau tepi tile
-        limit = (30 + 122 - 6) if i % 2 == 0 else (W - G - 10)
-        assert x + 40 + measure(name, "sans-500", 11.5) < limit, name
-        b.append(enter(cell, 0.3 + i * 0.12, dy=6, dur=0.5))
-        alt.append(f"{name} {rank} ({v})")
-    return tile(t, W, H, "".join(b), "Trophies: " + ", ".join(alt))
+    rows = len(items) <= 3
+    for i, a in enumerate(items[:3] if rows else items[:6]):
+        name = a["name"] + (f" x{a['tier']}" if a["tier"] > 1 else "")
+        y_, m_ = a["unlocked"][:4], int(a["unlocked"][5:7] or 1)
+        when = f"{MONTHS[m_ - 1]} {y_}" if a["unlocked"] else ""
+        if rows:
+            x, top, sz = 28, 68 + i * 74, 58
+            cell = (f'<image href="{a["href"]}" x="{x}" y="{top}" width="{sz}" height="{sz}"/>'
+                    + text(x + sz + 14, top + 20, a["name"], "s", "sans-500", 13.5, t["text"]))
+            if a["tier"] > 1:
+                cx = x + sz + 14 + measure(a["name"], "sans-500", 13.5) + 6
+                cell += (f'<rect x="{fmt(cx)}" y="{top + 7}" width="24" height="17" rx="8.5" fill="{t["amber"]}" fill-opacity="0.18"/>'
+                         + text(cx + 12, top + 19.5, f"x{a['tier']}", "m", "mono-500", 10, t["amber"], anchor="middle"))
+            note = ACH_NOTE.get(a["slug"], "")
+            if note:
+                assert measure(note, "sans-400", 11.5) < W - G - 16 - (x + sz + 14), note
+                cell += text(x + sz + 14, top + 38, note, "s", "sans-400", 11.5, t["muted"])
+            cell += text(x + sz + 14, top + 54, f"Unlocked {when}", "m", "mono-400", 10, t["faint"])
+        else:
+            x, top, sz = 28 + (i % 2) * 122, 66 + (i // 2) * 74, 48
+            cell = (f'<image href="{a["href"]}" x="{x}" y="{top}" width="{sz}" height="{sz}"/>'
+                    + text(x + sz + 8, top + 22, name, "s", "sans-500", 11.5, t["text"])
+                    + text(x + sz + 8, top + 38, when, "m", "mono-400", 9.5, t["faint"]))
+        b.append(enter(cell, 0.3 + i * 0.15, dy=8, dur=0.6))
+        alt.append(f"{name} (unlocked {when})")
+    return tile(t, W, H, "".join(b), "GitHub achievements: " + ", ".join(alt))
 
 
 def main():
@@ -335,7 +361,7 @@ def main():
     for mode, t in PAL.items():
         for name, fn in (("hero", hero), ("htb", htb), ("thm", thm), ("nexus", nexus), ("boar", boar), ("pe", pe),
                          ("toolkit", toolkit), ("langs", languages),
-                         ("activity", activity), ("trophies", trophies)):
+                         ("activity", activity), ("achievements", achievements)):
             svg = fn(t)
             write(f"{name}-{mode}.svg", svg, out)
             import re as _re
@@ -350,7 +376,7 @@ def main():
 {pic("thm", "TryHackMe profile " + THM_HANDLE, w["thm"], href=THM_URL)}{pic("nexus", "Nexus Sentinel, a SOC lab in Docker Compose", w["nexus"], href=GH + "/" + PROJECTS[0]["repo"])}
 {pic("boar", "BOAR, buffer-overflow analysis for C and C++", w["boar"], href=GH + "/" + PROJECTS[1]["repo"])}{pic("pe", "Nim PE Analyzer, a PE header checker", w["pe"], href=GH + "/" + PROJECTS[2]["repo"])}
 {pic("toolkit", "Toolkit", w["toolkit"])}{pic("langs", "Languages", w["langs"])}
-{pic("activity", "GitHub activity", w["activity"])}{pic("trophies", "Trophies", w["trophies"])}
+{pic("activity", "GitHub activity", w["activity"])}{pic("achievements", "GitHub achievements", w["achievements"], href=GH + "?tab=achievements")}
 </p>
 
 <p align="center">{snake}</p>

@@ -35,13 +35,17 @@ jobs:
 
       # fontTools dipakai untuk subset font per SVG supaya ukuran aset kecil
       - name: Install Font Tooling
-        run: pip install --quiet fonttools brotli
+        run: pip install --quiet fonttools brotli pillow
 
       # Statistik ditarik lewat GraphQL pakai token bawaan Actions, disimpan ke assets/stats.json
       - name: Fetch Stats
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/gen_cards.py ${{ github.repository_owner }}
+
+      # GitHub Achievements asli dibaca dari halaman profil (tidak ada di API)
+      - name: Fetch Achievements
+        run: python3 tools/gen_achievements.py ${{ github.repository_owner }}
 
       # Tile bento (termasuk tile statistik) dirender ulang dari stats.json terbaru
       - name: Generate Profile Tiles
