@@ -1,8 +1,8 @@
 {
   "metrics": {
-    "contributions": 187,
-    "pull_requests": 6,
-    "repositories": 45,
+    "contributions": 147,
+    "pull_requests": 5,
+    "repositories": 46,
     "stars": 3,
     "followers": 14,
     "issues": 3,
@@ -372,6 +372,7 @@
     1,
     0,
     0,
+    1,
     1,
     1
   ],
