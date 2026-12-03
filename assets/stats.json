@@ -1,8 +1,8 @@
 {
   "metrics": {
-    "contributions": 147,
+    "contributions": 152,
     "pull_requests": 5,
-    "repositories": 46,
+    "repositories": 47,
     "stars": 3,
     "followers": 14,
     "issues": 3,
@@ -375,37 +375,39 @@
     1,
     1,
     1,
-    0
+    0,
+    2,
+    1
   ],
   "languages": [
     [
       "JavaScript",
-      0.3879,
+      0.3861,
       "#f1e05a"
     ],
     [
       "Python",
-      0.1634,
+      0.1672,
       "#3572A5"
     ],
     [
       "GDScript",
-      0.1425,
+      0.1418,
       "#355570"
     ],
     [
       "HTML",
-      0.112,
+      0.1115,
       "#e34c26"
     ],
     [
       "Kotlin",
-      0.1055,
+      0.105,
       "#A97BFF"
     ],
     [
       "TypeScript",
-      0.0888,
+      0.0884,
       "#3178c6"
     ]
   ]
