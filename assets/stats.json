@@ -1,11 +1,11 @@
 {
   "metrics": {
-    "contributions": 154,
-    "pull_requests": 5,
-    "repositories": 47,
+    "contributions": 148,
+    "pull_requests": 2,
+    "repositories": 48,
     "stars": 3,
-    "followers": 14,
-    "issues": 3,
+    "followers": 15,
+    "issues": 0,
     "forks": 3
   },
   "calendar": [
@@ -373,37 +373,38 @@
     1,
     0,
     0,
+    1,
     1
   ],
   "languages": [
     [
       "JavaScript",
-      0.3814,
+      0.3535,
       "#f1e05a"
     ],
     [
       "Python",
-      0.1774,
+      0.2376,
       "#3572A5"
     ],
     [
       "GDScript",
-      0.1401,
+      0.1298,
       "#355570"
     ],
     [
       "HTML",
-      0.1101,
+      0.1021,
       "#e34c26"
     ],
     [
       "Kotlin",
-      0.1037,
+      0.0961,
       "#A97BFF"
     ],
     [
       "TypeScript",
-      0.0873,
+      0.0809,
       "#3178c6"
     ]
   ]
