@@ -1,6 +1,6 @@
 {
   "metrics": {
-    "contributions": 148,
+    "contributions": 155,
     "pull_requests": 2,
     "repositories": 48,
     "stars": 3,
@@ -9,13 +9,6 @@
     "forks": 3
   },
   "calendar": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    2,
-    0,
     2,
     0,
     0,
@@ -379,37 +372,38 @@
     0,
     0,
     0,
-    0
+    0,
+    3
   ],
   "languages": [
     [
       "JavaScript",
-      0.3535,
+      0.3478,
       "#f1e05a"
     ],
     [
       "Python",
-      0.2376,
+      0.2499,
       "#3572A5"
     ],
     [
       "GDScript",
-      0.1298,
+      0.1277,
       "#355570"
     ],
     [
       "HTML",
-      0.1021,
+      0.1004,
       "#e34c26"
     ],
     [
       "Kotlin",
-      0.0961,
+      0.0946,
       "#A97BFF"
     ],
     [
       "TypeScript",
-      0.0809,
+      0.0796,
       "#3178c6"
     ]
   ]
