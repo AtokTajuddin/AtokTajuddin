@@ -1,6 +1,6 @@
 {
   "metrics": {
-    "contributions": 155,
+    "contributions": 152,
     "pull_requests": 2,
     "repositories": 48,
     "stars": 3,
@@ -373,7 +373,8 @@
     0,
     0,
     0,
-    3
+    3,
+    0
   ],
   "languages": [
     [
