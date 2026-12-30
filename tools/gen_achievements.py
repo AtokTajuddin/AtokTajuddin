@@ -63,6 +63,8 @@ def main():
             json.dump(items, f, indent=2)
         print("achievements:", ", ".join(f"{a['name']} x{a['tier']}" for a in items))
     except Exception as exc:  # noqa: BLE001
+        if os.environ.get("GITHUB_ACTIONS"):
+            raise
         print("gagal ambil achievements (%s), pakai data terakhir" % exc)
     return 0
 

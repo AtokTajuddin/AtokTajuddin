@@ -17,12 +17,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from theme import OUT, THEMES, doc, fmt, measure, text, write  # noqa: E402
 
 QUERY = """
-query($login:String!){
+query($login:String!, $after:String){
   user(login:$login){
     followers{totalCount}
-    repositories(first:100, ownerAffiliations:OWNER, isFork:false, privacy:PUBLIC,
+    repositories(first:100, after:$after, ownerAffiliations:OWNER, isFork:false, privacy:PUBLIC,
                  orderBy:{field:STARGAZERS, direction:DESC}){
       totalCount
+      pageInfo{hasNextPage endCursor}
       nodes{
         stargazerCount
         forkCount
@@ -47,10 +48,10 @@ LEVEL = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE":
 ISO = os.path.join(os.path.dirname(OUT), "variants", "iso", "assets")  # kartu gaya iso
 
 
-def fetch(login, token):
+def fetch_page(login, token, after):
     req = urllib.request.Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": login}}).encode(),
+        data=json.dumps({"query": QUERY, "variables": {"login": login, "after": after}}).encode(),
         headers={"Authorization": "bearer " + token, "Content-Type": "application/json",
                  "User-Agent": "profile-card-generator"},
     )
@@ -59,6 +60,17 @@ def fetch(login, token):
     if "errors" in payload:
         raise RuntimeError(payload["errors"])
     return payload["data"]["user"]
+
+
+def fetch(login, token):
+    user = fetch_page(login, token, None)
+    repos = user["repositories"]
+    page = repos
+    while page["pageInfo"]["hasNextPage"]:
+        cursor = page["pageInfo"]["endCursor"]
+        page = fetch_page(login, token, cursor)["repositories"]
+        repos["nodes"].extend(page["nodes"])
+    return user
 
 
 def summarize(user):
@@ -145,6 +157,8 @@ def main():
             with open(DATA, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
         except Exception as exc:  # noqa: BLE001
+            if os.environ.get("GITHUB_ACTIONS"):
+                raise
             print("gagal ambil data (%s), pakai stats.json terakhir" % exc)
     if data is None:
         if not os.path.exists(DATA):

@@ -22,7 +22,7 @@ HTB_URL = "https://profile.hackthebox.com/profile/019cfed2-60ce-730f-a565-c66876
 THM_HANDLE = "Hadamard"
 THM_URL = "https://tryhackme.com/p/" + THM_HANDLE
 
-MAIN = "bento"  # varian yang jadi README utama di root repo
+MAIN = "showcase"  # varian yang jadi README utama di root repo
 NAME = "Atok Tajuddin"
 ABOUT = ("I study Information Technology at Institut Teknologi Sepuluh Nopember (ITS) in Surabaya. "
          "Most of my practice happens on Hack The Box and TryHackMe: web exploitation, then privilege "

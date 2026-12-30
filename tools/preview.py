@@ -48,7 +48,6 @@ aside .login{font-size:20px;font-weight:300;color:var(--muted)}
 aside .follow{margin-top:16px;border:1px solid var(--border);border-radius:6px;text-align:center;padding:5px;font-weight:500;background:var(--chip)}
 main{flex:1;min-width:0}
 .box{border:1px solid var(--border);border-radius:6px;background:var(--box);padding:24px}
-.box .crumb{font-size:12px;color:var(--muted);margin-bottom:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .md p{margin:0 0 16px}
 .md img{max-width:100%;box-sizing:content-box;vertical-align:middle}
 .md a{color:#4493f8;text-decoration:none}
@@ -60,7 +59,7 @@ main{flex:1;min-width:0}
 <div class="toggle"><button data-t="auto">Auto</button><button data-t="dark">Dark</button><button data-t="light">Light</button></div></div>
 <div class="wrap">
 <aside><div class="avatar">AT</div><h1>Atok Tajuddin</h1><div class="login">AtokTajuddin</div><div class="follow">Follow</div></aside>
-<main><div class="box"><div class="crumb">AtokTajuddin / README.md &middot; %NAME%</div><article class="md">
+<main><div class="box"><article class="md">
 %README%
 </article></div></main></div>
 <script>
@@ -105,11 +104,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def render(self, md_path, name):
         with open(md_path, encoding="utf-8") as f:
             body = markdown.markdown(f.read(), extensions=["tables", "fenced_code"])
-        links = [("/", "bento")] + [("/%s/" % v, v) for v in variants()]
+        links = [("/", "showcase")] + [("/%s/" % v, v) for v in variants()]
         nav = "".join('<a href="%s"%s>%s</a>' % (h, " aria-current=page" if n == name else "", n) for h, n in links)
         # snake ada di branch output; di preview disajikan dari salinan lokal tools/.preview-cache/
         body = body.replace(RAW_OUTPUT, "/_output/")
-        data = PAGE.replace("%README%", body).replace("%NAV%", nav).replace("%NAME%", name).encode()
+        data = PAGE.replace("%README%", body).replace("%NAV%", nav).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
@@ -119,7 +118,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
-            return self.render(os.path.join(ROOT, "README.md"), "bento")
+            return self.render(os.path.join(ROOT, "README.md"), "showcase")
         parts = path.strip("/").split("/")
         if parts[0] == "_output":
             self.path = "/tools/.preview-cache/" + "/".join(parts[1:])

@@ -16,6 +16,10 @@ on:
       - "tools/**"
       - ".github/workflows/cards.yml"
 
+concurrency:
+  group: profile-master-writes
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -27,6 +31,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: master
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -47,9 +53,9 @@ jobs:
       - name: Fetch Achievements
         run: python3 tools/gen_achievements.py ${{ github.repository_owner }}
 
-      # Tile bento (termasuk tile statistik) dirender ulang dari stats.json terbaru
+      # Render showcase profil
       - name: Generate Profile Tiles
-        run: python3 tools/variants/bento.py
+        run: python3 tools/variants/showcase.py
 
       - name: Commit and Push
         run: |
